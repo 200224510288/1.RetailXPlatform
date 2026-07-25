@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f8f6;
+  --foreground: #191c1b;
+  --primary: #004527;
+  --primary-hover: #1b5e3b;
+  --secondary: #904d00;
+  --tertiary: #264400;
+  --accent-lime: #b9f474;
+  --accent-amber: #ffa454;
+}
+
+body {
+  background-color: #f7f8f6;
+  color: #191c1b;
+  font-family: var(--font-manrope), 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(191, 201, 191, 0.4);
+}
+
+.freshess-pulse {
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.99); }
+}
+
+.scanner-line {
+  height: 2px;
+  background: #904d00;
+  position: absolute;
+  width: 100%;
+  top: 0;
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { top: 0; opacity: 0; }
+  50% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
