@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/context/CartContext';
+import { apiRequest } from '@/lib/api-client';
 import {
   Leaf,
   ShieldCheck,
@@ -259,7 +260,22 @@ const categories = [
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState('All Fresh Items');
   const [addedIds, setAddedIds] = useState<string[]>([]);
+  const [productList, setProductList] = useState<typeof products>(products);
   const { addToCart } = useCart();
+
+  useEffect(() => {
+    async function loadLiveProducts() {
+      try {
+        const data = await apiRequest<{ status: string; products: any[] }>('/products');
+        if (data && Array.isArray(data.products) && data.products.length > 0) {
+          setProductList(data.products);
+        }
+      } catch (err) {
+        console.warn('Using static products fallback:', err);
+      }
+    }
+    loadLiveProducts();
+  }, []);
 
   const handleAdd = (product: typeof products[0]) => {
     addToCart({
@@ -277,10 +293,12 @@ export default function HomePage() {
     }, 1500);
   };
 
+
+
   const filteredProducts =
     selectedCategory === 'All Fresh Items'
-      ? products
-      : products.filter((p) => p.category === selectedCategory);
+      ? productList
+      : productList.filter((p) => p.category === selectedCategory);
 
   return (
     <div className="space-y-12 pb-16">
@@ -424,19 +442,12 @@ export default function HomePage() {
                     {product.tag}
                   </div>
 
-                  {/* Freshness Badge */}
-                  <div className="absolute top-3 right-3 bg-emerald-500 text-white font-bold text-[11px] px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> {product.freshnessScore}% Fresh
-                  </div>
-
-                  {/* Harvest Time Bar */}
-                  <div className="absolute bottom-2 left-2 right-2 bg-slate-900/75 backdrop-blur-md text-slate-200 text-[11px] px-3 py-1 rounded-xl flex items-center justify-between font-medium">
-                    <span className="flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-emerald-400" /> {product.harvestTime}
-                    </span>
-                    <span className="text-emerald-300 font-semibold">{product.weight}</span>
+                  {/* Weight Pill */}
+                  <div className="absolute bottom-2 right-2 bg-slate-900/75 backdrop-blur-md text-emerald-300 font-bold text-[11px] px-3 py-1 rounded-xl">
+                    {product.weight}
                   </div>
                 </div>
+
 
                 {/* Card Body */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
@@ -458,11 +469,11 @@ export default function HomePage() {
                   <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-3">
                     <div>
                       <div className="flex items-baseline gap-2">
-                        <span className="text-xl font-extrabold text-[#0f4c5c]">
-                          ${product.price.toFixed(2)}
+                        <span className="text-xl font-extrabold text-[#004527]">
+                          ${Number(product.price || 0).toFixed(2)}
                         </span>
                         <span className="text-xs text-slate-400 line-through">
-                          ${product.originalPrice.toFixed(2)}
+                          ${Number(product.originalPrice || (product.price || 0) * 1.15).toFixed(2)}
                         </span>
                       </div>
                       <span className="text-[10px] text-emerald-600 font-bold block">
@@ -480,16 +491,17 @@ export default function HomePage() {
 
                       <button
                         onClick={() => handleAdd(product)}
-                        className={`p-2.5 rounded-xl text-white font-bold transition-all shadow-xs flex items-center justify-center ${
+                        className={`p-2.5 rounded-xl text-white font-bold transition-all shadow-xs flex items-center justify-center cursor-pointer ${
                           isAdded
                             ? 'bg-emerald-600 scale-95'
-                            : 'bg-[#0f4c5c] hover:bg-[#093440] hover:scale-105'
+                            : 'bg-[#004527] hover:bg-[#1b5e3b] hover:scale-105'
                         }`}
                       >
                         {isAdded ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                       </button>
                     </div>
                   </div>
+
                 </div>
 
               </div>

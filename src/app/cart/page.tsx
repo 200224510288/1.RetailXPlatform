@@ -35,8 +35,9 @@ export default function CartPage() {
             <ShoppingBag className="w-8 h-8 text-[#3a86ff]" /> Your Fresh Cart
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Review items in your cold-chain micro-hub delivery slot
+            Review selected items before proceeding to checkout
           </p>
+
         </div>
         <Link
           href="/"
@@ -87,19 +88,16 @@ export default function CartPage() {
                     />
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Sparkles className="w-3 h-3" /> {item.freshnessScore}% Fresh
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-medium">
-                          {item.weight}
-                        </span>
+                        {item.weight && (
+                          <span className="text-[10px] text-slate-500 font-bold bg-slate-100 px-2 py-0.5 rounded-full">
+                            {item.weight}
+                          </span>
+                        )}
                       </div>
                       <h4 className="font-bold text-sm text-[#0f4c5c] mt-1">{item.name}</h4>
-                      <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                        <Leaf className="w-3 h-3 text-emerald-500" /> {item.harvestTime}
-                      </p>
                     </div>
                   </div>
+
 
                   <div className="flex items-center justify-between w-full sm:w-auto gap-6 self-end sm:self-center">
                     {/* Quantity Selector */}

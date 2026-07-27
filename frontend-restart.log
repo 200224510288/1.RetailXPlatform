@@ -1,0 +1,26 @@
+
+> retailx-platform@0.1.0 dev
+> next dev --webpack
+
+⚠ Port 3000 is in use by process 30428, using available port 3001 instead.
+▲ Next.js 16.2.11 (webpack)
+- Local:         http://localhost:3001
+- Network:       http://172.28.240.1:3001
+- Environments: .env.local
+✓ Ready in 1253ms
+⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of C:\Users\aloka\Desktop\OneDrive - apiit.lk\RetailXTereform\package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * C:\Users\aloka\Desktop\OneDrive - apiit.lk\RetailXTereform\src\frontend\package-lock.json
+
+⨯ Another next dev server is already running.
+
+- Local:        http://localhost:3000
+- PID:          30428
+- Dir:          C:\Users\aloka\Desktop\OneDrive - apiit.lk\RetailXTereform\src\frontend
+- Log:          .next\dev\logs\next-development.log
+
+Run taskkill /PID 30428 /F to stop it.
+[?25h

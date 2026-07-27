@@ -3,91 +3,128 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  TrendingUp,
-  Leaf,
-  Boxes,
-  Truck,
   DollarSign,
-  ShieldAlert,
-  ArrowUpRight,
-  Clock,
-  Plus,
-  Bell,
-  ArrowRight,
-  Search,
+  Truck,
+  Boxes,
+  Leaf,
   Zap,
-  Activity,
   MapPin,
-  ExternalLink,
+  Activity,
+  Thermometer,
+  Package,
   CheckCircle2,
-  LogOut,
+  ArrowRight,
   Timer,
-  Menu
+  Download,
+  ExternalLink,
 } from 'lucide-react';
+import PageHeader from '@/components/admin/PageHeader';
+import Card from '@/components/admin/Card';
+import StatCard from '@/components/admin/StatCard';
+import TrendAreaChart from '@/components/admin/charts/TrendAreaChart';
+import DonutChart from '@/components/admin/charts/DonutChart';
+import RankedBarList from '@/components/admin/charts/RankedBarList';
 
-const hourlySalesData = [
-  { time: '08:00', amount: '8am: $2.4k', heightPct: '40%' },
-  { time: '09:00', amount: '9am: $3.6k', heightPct: '60%' },
-  { time: '10:00', amount: '10am: $5.1k', heightPct: '85%' },
-  { time: '11:00', amount: '11am: $4.5k', heightPct: '75%' },
-  { time: '12:00', amount: '12pm: $5.8k', heightPct: '95%' },
-  { time: '13:00', amount: '1pm: $4.9k', heightPct: '80%' },
-  { time: '14:00', amount: '2pm: $6.2k', heightPct: '100%' },
-  { time: '15:00', amount: '3pm: $5.4k', heightPct: '90%' },
-  { time: '16:00', amount: '4pm: $4.2k', heightPct: '70%' },
-  { time: '17:00', amount: '5pm: $3.1k', heightPct: '50%' },
-  { time: '18:00', amount: '6pm: $2.5k', heightPct: '40%' },
-  { time: '19:00', amount: '7pm: $1.8k', heightPct: '30%' },
+const hourlySalesDay = [
+  { label: '8am', value: 2400 },
+  { label: '9am', value: 3600 },
+  { label: '10am', value: 5100 },
+  { label: '11am', value: 4500 },
+  { label: '12pm', value: 5800 },
+  { label: '1pm', value: 4900 },
+  { label: '2pm', value: 6200 },
+  { label: '3pm', value: 5400 },
+  { label: '4pm', value: 4200 },
+  { label: '5pm', value: 3100 },
+  { label: '6pm', value: 2500 },
+  { label: '7pm', value: 1800 },
+];
+
+const hourlySalesWeek = [
+  { label: 'Mon', value: 32000 },
+  { label: 'Tue', value: 28500 },
+  { label: 'Wed', value: 35200 },
+  { label: 'Thu', value: 33800 },
+  { label: 'Fri', value: 41200 },
+  { label: 'Sat', value: 48900 },
+  { label: 'Sun', value: 42850 },
+];
+
+const categoryPerformance = [
+  { label: 'Organic Produce', value: 38 },
+  { label: 'Meat & Seafood', value: 22 },
+  { label: 'Bakery', value: 18 },
+  { label: 'Dairy & Chilled', value: 14 },
+  { label: 'Beverages', value: 8 },
+];
+
+const topHubs = [
+  { label: 'Central Micro-Hub #01', value: 3820, sublabel: 'orders today' },
+  { label: 'Downtown Micro-Hub #02', value: 2650, sublabel: 'orders today' },
+  { label: 'Eastside Micro-Hub #03', value: 1980, sublabel: 'orders today' },
+  { label: 'Northside Micro-Hub #05', value: 1540, sublabel: 'orders today' },
+];
+
+const activityFeed = [
+  { icon: Truck, tone: '#004527', text: 'Order #ORD-94215 dispatched from Central Hub', time: '2m ago' },
+  { icon: Thermometer, tone: '#904d00', text: 'Cold-chain sensor recalibrated at Eastside Hub', time: '8m ago' },
+  { icon: Package, tone: '#264400', text: 'New product added: Organic Kale Bunch', time: '15m ago' },
+  { icon: CheckCircle2, tone: '#0a7a0a', text: 'Low stock alert cleared for SKU-8822', time: '22m ago' },
+  { icon: Truck, tone: '#004527', text: 'Route optimized for 6 express deliveries', time: '34m ago' },
 ];
 
 const logisticsChain = [
   {
     id: '#ORD-94210',
     origin: 'Verdant Valley Farms',
-    temp: '3.2°C (Optimal)',
-    tempStatus: 'optimal',
-    eta: '14:45 (In 12m)',
+    temp: '3.2°C',
+    tempStatus: 'optimal' as const,
+    eta: '14:45',
+    etaRelative: 'In 12m',
     priority: 'EXPRESS',
   },
   {
     id: '#ORD-94211',
     origin: 'Summit Dairy Collective',
-    temp: '2.8°C (Optimal)',
-    tempStatus: 'optimal',
-    eta: '15:10 (In 37m)',
+    temp: '2.8°C',
+    tempStatus: 'optimal' as const,
+    eta: '15:10',
+    etaRelative: 'In 37m',
     priority: 'STANDARD',
   },
   {
     id: '#ORD-94212',
     origin: 'Orchard Hills Supply',
-    temp: '6.1°C (Warning)',
-    tempStatus: 'warning',
-    eta: '15:30 (In 57m)',
+    temp: '6.1°C',
+    tempStatus: 'warning' as const,
+    eta: '15:30',
+    etaRelative: 'In 57m',
     priority: 'STANDARD',
   },
 ];
 
 export default function AdminDashboardPage() {
   const [timeFilter, setTimeFilter] = useState<'day' | 'week'>('day');
+  const [search, setSearch] = useState('');
   const [alerts, setAlerts] = useState([
     {
       id: 'ALT-1',
       name: 'Organic Avocados',
       detail: 'Shelf life: 4h left',
       img: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=200&auto=format&fit=crop&q=80',
-      action: 'Mark Clear'
+      action: 'Mark Clear',
     },
     {
       id: 'ALT-2',
       name: 'A2 Whole Milk',
       detail: 'Batch ID: #XR-992',
       img: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&auto=format&fit=crop&q=80',
-      action: 'Discount'
-    }
+      action: 'Discount',
+    },
   ]);
 
   const handleClearAlert = (id: string) => {
-    setAlerts(alerts.filter(a => a.id !== id));
+    setAlerts(alerts.filter((a) => a.id !== id));
   };
 
   const handleProcessAllAlerts = () => {
@@ -97,183 +134,110 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="min-h-screen bg-[#f7f8f6] text-[#191c1b] font-sans pb-16">
-      
-      {/* Top Navigation (Header) */}
-      <header className="h-20 w-full flex items-center justify-between px-6 lg:px-12 bg-white border-b border-[#bfc9bf]/30 sticky top-0 z-20 shadow-xs">
-        <div className="flex items-center gap-4">
-          <div className="md:hidden">
-            <Menu className="w-6 h-6 text-[#004527]" />
-          </div>
-          <h2 className="text-2xl font-extrabold text-[#004527] tracking-tight">Overview</h2>
-        </div>
-
-        <div className="flex items-center gap-4 lg:gap-6">
-          <div className="hidden lg:flex bg-[#f3f4f2] rounded-full px-4 py-2 items-center gap-2 border border-[#bfc9bf]/50 focus-within:border-[#004527] focus-within:ring-2 focus-within:ring-[#004527]/20 transition-all">
-            <Search className="w-4 h-4 text-[#707971]" />
-            <input
-              type="text"
-              placeholder="Global SKU Search..."
-              className="bg-transparent border-none outline-none text-xs w-64 text-[#191c1b] placeholder-[#707971]"
-            />
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button className="relative p-2.5 text-[#404942] hover:text-[#004527] bg-[#f3f4f2] rounded-full hover:bg-[#e2e3e1] transition-colors">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-[#ba1a1a] rounded-full ring-2 ring-white"></span>
-            </button>
-
-            <div className="h-6 w-[1px] bg-[#bfc9bf]/40"></div>
-
-            <div className="flex items-center gap-2 px-3.5 py-1.5 bg-[#b9f474] text-[#0f2000] rounded-full shadow-xs">
-              <Zap className="w-3.5 h-3.5 fill-current text-[#0f2000]" />
-              <span className="text-xs font-bold tracking-wide">Active Ops</span>
-            </div>
-
-            <Link
-              href="/login"
-              className="p-2 text-[#707971] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/50 rounded-full transition-colors ml-1"
-              title="Log Out"
+      <PageHeader
+        eyebrowIcon={Zap}
+        eyebrow="Live Operations"
+        title="Overview"
+        subtitle="Real-time throughput across 14 micro-hubs"
+        search={{ value: search, onChange: setSearch, placeholder: 'Global SKU search...' }}
+        actions={
+          <>
+            <span className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#b9f474] text-[#0f2000] rounded-full shadow-xs text-xs font-bold">
+              <Zap className="w-3.5 h-3.5 fill-current" />
+              Active Ops
+            </span>
+            <button
+              onClick={() => alert('Exporting performance report...')}
+              className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#bfc9bf]/50 rounded-full text-xs font-bold text-[#404942] hover:bg-[#f3f4f2] transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
+              <Download className="w-3.5 h-3.5" />
+              Export
+            </button>
+          </>
+        }
+      />
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-12 mt-8 space-y-8">
-        
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 mt-6 space-y-6">
         {/* KPI Grid */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          {/* KPI Card 1: Daily Sales */}
-          <div className="bg-white p-6 rounded-xl border border-[#bfc9bf]/40 shadow-xs hover:-translate-y-1 transition-all duration-200">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-[#004527]/10 text-[#004527] rounded-lg">
-                <DollarSign className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#264400] bg-[#b9f474]/50 px-2.5 py-1 rounded-full flex items-center gap-0.5">
-                <ArrowUpRight className="w-3 h-3" /> +12.5%
-              </span>
-            </div>
-            <p className="text-xs font-bold text-[#404942]">Daily Sales</p>
-            <h3 className="text-2xl font-extrabold text-[#191c1b] tracking-tight mt-1 font-mono">$42,850</h3>
-            <p className="text-[12px] text-[#707971] mt-2">vs $38,090 yesterday</p>
-          </div>
-
-          {/* KPI Card 2: Active Orders */}
-          <div className="bg-white p-6 rounded-xl border border-[#bfc9bf]/40 shadow-xs hover:-translate-y-1 transition-all duration-200">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-[#ffa454]/20 text-[#904d00] rounded-lg">
-                <Truck className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#264400] bg-[#b9f474]/50 px-2.5 py-1 rounded-full">
-                Live
-              </span>
-            </div>
-            <p className="text-xs font-bold text-[#404942]">Active Orders</p>
-            <h3 className="text-2xl font-extrabold text-[#191c1b] tracking-tight mt-1 font-mono">184</h3>
-            <p className="text-[12px] text-[#707971] mt-2">24 express delivery</p>
-          </div>
-
-          {/* KPI Card 3: Inventory Health */}
-          <div className="bg-white p-6 rounded-xl border border-[#bfc9bf]/40 shadow-xs hover:-translate-y-1 transition-all duration-200">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-[#264400]/10 text-[#264400] rounded-lg">
-                <Boxes className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#ba1a1a] bg-[#ffdad6] px-2.5 py-1 rounded-full">
-                -4 Items
-              </span>
-            </div>
-            <p className="text-xs font-bold text-[#404942]">Inventory Health</p>
-            <h3 className="text-2xl font-extrabold text-[#191c1b] tracking-tight mt-1 font-mono">94%</h3>
-            <p className="text-[12px] text-[#707971] mt-2">Optimal stock levels</p>
-          </div>
-
-          {/* KPI Card 4: Freshness Rating */}
-          <div className="bg-white p-6 rounded-xl border border-[#bfc9bf]/40 shadow-xs hover:-translate-y-1 transition-all duration-200">
-            <div className="flex justify-between items-start mb-4">
-              <div className="p-3 bg-[#085230]/10 text-[#004527] rounded-lg">
-                <Leaf className="w-5 h-5" />
-              </div>
-              <span className="text-xs font-bold text-[#004527] bg-[#aef2c4] px-2.5 py-1 rounded-full">
-                Stable
-              </span>
-            </div>
-            <p className="text-xs font-bold text-[#404942]">Freshness Rating</p>
-            <h3 className="text-2xl font-extrabold text-[#191c1b] tracking-tight mt-1 font-mono">A+</h3>
-            <p className="text-[12px] text-[#707971] mt-2">Logistics optimization peak</p>
-          </div>
-
+          <StatCard
+            icon={DollarSign}
+            iconBg="rgba(0,69,39,0.10)"
+            iconFg="#004527"
+            label="Daily Sales"
+            value="$42,850"
+            delta={{ label: '+12.5%', direction: 'up', isGood: true }}
+            helperText="vs $38,090 yesterday"
+            trend={[28, 31, 27, 33, 36, 34, 38, 35, 40, 37, 41, 43]}
+          />
+          <StatCard
+            icon={Truck}
+            iconBg="rgba(255,164,84,0.20)"
+            iconFg="#904d00"
+            label="Active Orders"
+            value="184"
+            badge="Live"
+            helperText="24 express delivery"
+            trend={[12, 15, 14, 18, 16, 20, 17, 19, 21, 18, 20, 18]}
+          />
+          <StatCard
+            icon={Boxes}
+            iconBg="rgba(38,68,0,0.10)"
+            iconFg="#264400"
+            label="Inventory Health"
+            value="94%"
+            delta={{ label: '-4 Items', direction: 'down', isGood: false }}
+            helperText="Optimal stock levels"
+            trend={[98, 97, 97, 96, 97, 95, 96, 95, 94, 95, 94, 94]}
+          />
+          <StatCard
+            icon={Leaf}
+            iconBg="rgba(8,82,48,0.10)"
+            iconFg="#004527"
+            label="Freshness Rating"
+            value="A+"
+            delta={{ label: 'Stable', direction: 'up', isGood: true }}
+            helperText="Logistics optimization peak"
+            trend={[93, 95, 94, 96, 95, 97, 96, 98, 97, 98, 99, 98]}
+          />
         </section>
 
-        {/* Main Dashboard Content */}
+        {/* Hourly performance + freshness alert */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          {/* Hourly Performance Chart (Bento Large) */}
-          <div className="lg:col-span-2 bg-white p-6 lg:p-8 rounded-xl border border-[#bfc9bf]/40 shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="text-xl font-bold text-[#191c1b] tracking-tight">Hourly Performance</h3>
-                  <p className="text-xs text-[#404942] mt-0.5">Real-time throughput and order volume</p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setTimeFilter('day')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                      timeFilter === 'day' ? 'bg-[#e7e8e6] text-[#191c1b]' : 'hover:bg-[#f3f4f2] text-[#404942]'
-                    }`}
-                  >
-                    Day
-                  </button>
-                  <button
-                    onClick={() => setTimeFilter('week')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-                      timeFilter === 'week' ? 'bg-[#e7e8e6] text-[#191c1b]' : 'hover:bg-[#f3f4f2] text-[#404942]'
-                    }`}
-                  >
-                    Week
-                  </button>
-                </div>
+          <Card className="lg:col-span-2 flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
+              <div>
+                <h3 className="text-lg font-bold text-[#191c1b] tracking-tight">Hourly Performance</h3>
+                <p className="text-xs text-[#404942] mt-0.5">Real-time throughput and order volume</p>
               </div>
-
-              {/* Bar Chart Visualization */}
-              <div className="h-64 w-full flex items-end justify-between gap-2 pt-8 bg-gradient-to-b from-transparent to-[#92d5a9]/10 rounded-xl px-2">
-                {hourlySalesData.map((item) => (
-                  <div key={item.time} className="w-full flex flex-col items-center group relative h-full justify-end">
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-[#191c1b] text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-10 shadow-md font-mono">
-                      {item.amount}
-                    </div>
-                    <div
-                      style={{ height: item.heightPct }}
-                      className="w-full bg-[#004527]/20 group-hover:bg-[#004527]/40 rounded-t-lg transition-all cursor-pointer"
-                    ></div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Timeline Labels */}
-              <div className="flex justify-between mt-4 text-[12px] font-mono text-[#404942]">
-                <span>08:00</span>
-                <span>10:00</span>
-                <span>12:00</span>
-                <span>14:00</span>
-                <span>16:00</span>
-                <span>18:00</span>
-                <span>20:00</span>
-                <span>22:00</span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setTimeFilter('day')}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    timeFilter === 'day' ? 'bg-[#e7e8e6] text-[#191c1b]' : 'hover:bg-[#f3f4f2] text-[#404942]'
+                  }`}
+                >
+                  Day
+                </button>
+                <button
+                  onClick={() => setTimeFilter('week')}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    timeFilter === 'week' ? 'bg-[#e7e8e6] text-[#191c1b]' : 'hover:bg-[#f3f4f2] text-[#404942]'
+                  }`}
+                >
+                  Week
+                </button>
               </div>
             </div>
-          </div>
+            <TrendAreaChart data={timeFilter === 'day' ? hourlySalesDay : hourlySalesWeek} color="#004527" />
+          </Card>
 
           {/* Freshness Alert Widget */}
-          <div className="bg-[#085230] p-6 lg:p-8 rounded-xl shadow-lg text-white flex flex-col justify-between">
+          <Card className="bg-gradient-to-br from-[#085230] to-[#053a20] text-white flex flex-col justify-between border-none shadow-lg">
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <Timer className="w-5 h-5 text-[#b9f474]" />
-                <h3 className="text-xl font-bold tracking-tight">Freshness Alert</h3>
+                <h3 className="text-lg font-bold tracking-tight">Freshness Alert</h3>
               </div>
               <p className="text-xs opacity-90 mb-6">
                 These items are nearing cold-chain threshold or expiration.
@@ -321,20 +285,58 @@ export default function AdminDashboardPage() {
               Process All Alerts
               <ArrowRight className="w-4 h-4" />
             </button>
-          </div>
+          </Card>
+        </div>
 
+        {/* Category split, top hubs, live activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card>
+            <h3 className="text-lg font-bold text-[#191c1b] tracking-tight mb-1">Category Performance</h3>
+            <p className="text-xs text-[#404942] mb-5">Share of sales this week</p>
+            <DonutChart data={categoryPerformance} centerLabel="Total Orders" centerValue="12.4K" />
+          </Card>
+
+          <Card>
+            <h3 className="text-lg font-bold text-[#191c1b] tracking-tight mb-1">Top Micro-Hubs</h3>
+            <p className="text-xs text-[#404942] mb-5">Ranked by order throughput today</p>
+            <RankedBarList data={topHubs} color="#004527" />
+          </Card>
+
+          <Card>
+            <h3 className="text-lg font-bold text-[#191c1b] tracking-tight mb-1">Live Activity</h3>
+            <p className="text-xs text-[#404942] mb-5">Latest events across the network</p>
+            <div className="space-y-4">
+              {activityFeed.map((event, i) => {
+                const Icon = event.icon;
+                return (
+                  <div key={i} className="flex items-start gap-3">
+                    <div
+                      className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
+                      style={{ backgroundColor: `${event.tone}1a`, color: event.tone }}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#191c1b] leading-snug">{event.text}</p>
+                      <p className="text-[11px] text-[#707971] mt-0.5">{event.time}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
         </div>
 
         {/* Logistics and Orders Table */}
-        <section className="bg-white rounded-xl border border-[#bfc9bf]/40 shadow-xs overflow-hidden">
+        <Card padding="" className="overflow-hidden">
           <div className="p-6 lg:p-8 border-b border-[#bfc9bf]/30 flex justify-between items-center">
             <div>
-              <h3 className="text-xl font-bold text-[#191c1b] tracking-tight">Recent Logistics Chain</h3>
+              <h3 className="text-lg font-bold text-[#191c1b] tracking-tight">Recent Logistics Chain</h3>
               <p className="text-xs text-[#404942] mt-0.5">Real-time status of the farm-to-doorstep journey</p>
             </div>
             <Link
               href="/admin/reports"
-              className="flex items-center gap-2 text-[#004527] font-bold text-xs hover:underline"
+              className="flex items-center gap-2 text-[#004527] font-bold text-xs hover:underline flex-shrink-0"
             >
               View Detailed Log
               <ExternalLink className="w-3.5 h-3.5" />
@@ -344,7 +346,7 @@ export default function AdminDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#f3f4f2] text-[#404942] text-[12px] uppercase font-bold tracking-wider">
+                <tr className="bg-[#f3f4f2] text-[#404942] text-[11px] uppercase font-bold tracking-wider">
                   <th className="px-8 py-4">Order ID</th>
                   <th className="px-8 py-4">Route Origin</th>
                   <th className="px-8 py-4">Cold-Chain Status</th>
@@ -359,29 +361,32 @@ export default function AdminDashboardPage() {
                     <td className="px-8 py-5 font-mono font-bold text-[#191c1b]">{row.id}</td>
                     <td className="px-8 py-5 text-[#191c1b]">
                       <div className="flex items-center gap-2">
-                        <MapPin className="w-4 h-4 text-[#004527]" />
-                        <span>{row.origin}</span>
+                        <span className="w-7 h-7 rounded-full bg-[#004527]/10 flex items-center justify-center flex-shrink-0">
+                          <MapPin className="w-3.5 h-3.5 text-[#004527]" />
+                        </span>
+                        <span className="font-semibold">{row.origin}</span>
                       </div>
                     </td>
                     <td className="px-8 py-5">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5">
                         <div className="w-16 h-2 bg-[#edeeec] rounded-full overflow-hidden">
                           <div
                             className={`h-full ${
-                              row.tempStatus === 'optimal' ? 'bg-[#004527] w-[85%]' : 'bg-[#ffa454] w-[45%]'
+                              row.tempStatus === 'optimal' ? 'bg-[#0ca30c] w-[85%]' : 'bg-[#fab219] w-[45%]'
                             }`}
-                          ></div>
+                          />
                         </div>
                         <span
-                          className={`font-bold ${
-                            row.tempStatus === 'optimal' ? 'text-[#004527]' : 'text-[#904d00]'
-                          }`}
+                          className={`font-bold ${row.tempStatus === 'optimal' ? 'text-[#0a7a0a]' : 'text-[#8a5c00]'}`}
                         >
                           {row.temp}
                         </span>
                       </div>
                     </td>
-                    <td className="px-8 py-5 text-[#191c1b]">{row.eta}</td>
+                    <td className="px-8 py-5 text-[#191c1b]">
+                      <span className="font-bold">{row.eta}</span>
+                      <span className="text-[#707971] ml-1.5">{row.etaRelative}</span>
+                    </td>
                     <td className="px-8 py-5">
                       <span
                         className={`px-3 py-1 rounded-full text-[11px] font-bold ${
@@ -407,8 +412,7 @@ export default function AdminDashboardPage() {
               </tbody>
             </table>
           </div>
-        </section>
-
+        </Card>
       </div>
     </div>
   );
